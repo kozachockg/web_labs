@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Подписка на новости</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 20px;
+      background-color: #f9f9f9;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    #result {
+      margin-top: 20px;
+      font-weight: bold;
+      color: #0056b3;
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      width: min(50vw, 100vw);
+      min-width: 300px;
+      height: min(30vh, 100vh);
+      min-height: 200px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #modal h2 {
+      margin-top: 0;
+      margin-bottom: 15px;
+      color: #333;
+    }
+
+    #email-input {
+      width: 80%;
+      padding: 8px;
+      margin-bottom: 10px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      font-size: 16px;
+    }
+
+    #email-input.invalid {
+      border-color: red;
+    }
+
+    #error-message {
+      color: red;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    #modal-buttons {
+      margin-top: 15px;
+    }
+
+    .btn {
+      padding: 8px 16px;
+      margin: 0 8px;
+      font-size: 14px;
+      cursor: pointer;
+      border: none;
+      border-radius: 4px;
+    }
+
+    #subscribe-btn {
+      background-color: #28a745;
+      color: white;
+    }
+
+    #close-btn {
+      background-color: #6c757d;
+      color: white;
+    }
+
+    .btn:hover {
+      opacity: 0.9;
+    }
+  </style>
+</head>
+<body>
+  <h1>Лабораторная 5 задание 1</h1>
+  <p>Здесь вы можете подписаться на новости и быть в курсе всех обновлений.</p>
+  <div id="result"></div>
+  <div id="modal">
+    <div id="modal-content">
+      <h2>Подпишитесь на новости сайта</h2>
+      <input type="email" id="email-input" placeholder="Введите ваш e-mail" />
+      <div id="error-message"></div>
+      <div id="modal-buttons">
+        <button id="subscribe-btn" class="btn">Подписаться</button>
+        <button id="close-btn" class="btn">Закрыть</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const modal = document.getElementById('modal');
+      const emailInput = document.getElementById('email-input');
+      const errorMessage = document.getElementById('error-message');
+      const subscribeBtn = document.getElementById('subscribe-btn');
+      const closeBtn = document.getElementById('close-btn');
+      const resultDiv = document.getElementById('result');
+
+      setTimeout(() => {
+        modal.style.display = 'flex';
+      }, 7000);
+
+      function closeModal() {
+        modal.style.display = 'none';
+      }
+
+      closeBtn.addEventListener('click', closeModal);
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+      });
+
+      function isValidEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+      }
+
+      function resetEmailField() {
+        emailInput.classList.remove('invalid');
+        errorMessage.textContent = '';
+      }
+
+      subscribeBtn.addEventListener('click', () => {
+        const email = emailInput.value.trim();
+        resetEmailField();
+
+        if (!email) {
+          errorMessage.textContent = 'Пожалуйста, введите e-mail.';
+          emailInput.classList.add('invalid');
+          return;
+        }
+
+        if (!isValidEmail(email)) {
+          errorMessage.textContent = 'Некорректный адрес e-mail.';
+          emailInput.classList.add('invalid');
+          return;
+        }
+
+        const modalContent = document.getElementById('modal-content');
+        modalContent.innerHTML = `<p>Спасибо за подписку! На Ваш адрес ${email} будет направлено письмо</p>`;
+
+        resultDiv.textContent = `Подписка выполнена на ${email}`;
+
+        setTimeout(closeModal, 10000);
+      });
+    });
+  </script>
+</body>
+</html>

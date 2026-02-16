@@ -1,0 +1,132 @@
+<!doctype html>
+<html>
+
+<head>
+    <meta charset=utf-8>
+    <title>Лабораторная 5 задание 5</title>
+
+    <style>
+        div {
+            margin: 20px;
+            border: 1px solid #eee;
+            padding: 10px
+        }
+
+        body,
+        input,
+        select {
+            font-size: 1.1em;
+            text-align: center;
+        }
+        #round{
+            width: fit-content;
+            margin: 0 auto;
+            border: none;
+        }
+        input {
+            padding: 5px;
+        }
+
+        #result {
+            font-size: 1.5em;
+            font-weight: bold
+        }
+    </style>
+</head>
+
+<body>
+    <div>
+        <input type="text" id="operand1">
+        <select id="operator">
+            <option value="+" selected="selected">+</option>
+            <option value="-">-</option>
+            <option value="*">*</option>
+            <option value="/">/</option>
+            <option value="sqrt">sqrt</option>
+            <option value="log">log</option>
+        </select>
+        <input type="text" id="operand2">
+        <input type="button" value="=" id="doCalc">&nbsp;<span id="result"></span>
+    </div>
+    <div id="log">
+        <p>Основание логарифма: </p>
+        <input type="text" id="osnov">
+    </div>
+    <div id="round">
+        <p>Округлить до трех знаков </p>
+        <input type="checkbox" id="checkbox">
+    </div>
+    <script>
+        const getID = (id) => document.getElementById(id);
+
+        // получаем элементы для использования в дальнейшем
+        const operator = getID('operator');
+        const operand1 = getID('operand1');
+        const operand2 = getID('operand2');
+        const doCalc = getID('doCalc');
+        const osnov = getID('osnov');
+        const checkbox = getID('checkbox');
+        const resultContainer = getID('result');
+        log.hidden = true;
+        doCalc.onclick = function () {
+            let a = +operand1.value;
+            let b = +operand2.value;
+            let base = +osnov.value;
+            let result = null;
+            switch (operator.value) {
+                case '+': result = a + b; break;
+                case '-': result = a - b; break;
+                case '*': result = a * b; break;
+                case '/': result = a / b; break;
+                case 'sqrt': result = Math.sqrt(a); break;
+                case 'log': result = (Math.log(a) / Math.log(base)); break;
+            };
+            if (checkbox.checked) result = result.toFixed(3);
+            if (isNaN(result)) result = 'Не удалось вычислить';
+            resultContainer.innerHTML = result;
+            return result;
+        }
+
+        operator.onchange = function () {
+            operand1.value = null;
+            operand2.value = null;
+            osnov.value = null;
+            checkbox.checked = false;
+            resultContainer.innerHTML = null;
+            switch (operator.value) {
+                case 'log': {
+                    operand2.disabled = true;
+                    log.hidden = false;
+                    break;
+                }
+                case 'sqrt': {
+                    operand2.disabled = true;
+                    log.hidden = true;
+                    break;
+                }
+                default: {
+                    operand2.disabled = false;
+                    log.hidden = true;
+                    break;
+                }
+            }
+
+
+        };
+
+        checkbox.onchange = function (element) {
+            if ((operand2.disabled == false && +operand1.value != null && +operand2.value != null) || (operand2.disabled == true && +operand1.value != null && log.hidden == true)
+                || (log.hidden == false && +operand1.value != null && +osnov.value != 0)) {
+                let result = Number(doCalc.onclick());
+                console.log(result);
+                if (checkbox.checked)
+                    result = result.toFixed(3);
+                console.log(result);
+                resultContainer.innerHTML = result;
+
+            }
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лаблраторная работа 5 задание 9</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        h1 {
+            text-align: center;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 8px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        input.invalid {
+            border-color: #dc3545;
+        }
+
+        .error {
+            color: #dc3545;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        .hint {
+            color: #007bff;
+            font-size: 14px;
+            margin-top: 4px;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #218838;
+        }
+
+        #address-field {
+            display: none;
+        }
+
+        #address-field.visible {
+            display: block;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Регистрация</h1>
+
+    <form id="registrationForm">
+        <div class="form-group">
+            <label for="login">Логин:</label>
+            <input type="text" id="login" name="login" />
+            <div id="login-error" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" name="password" />
+            <div id="password-error" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label for="confirmPassword">Подтверждение пароля:</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" />
+            <div id="confirm-error" class="error"></div>
+        </div>
+        <div class="form-group">
+            <label for="age">Возраст:</label>
+            <input type="number" id="age" name="age" step="1" />
+            <div id="age-error" class="error"></div>
+            <div id="age-hint" class="hint"></div>
+        </div>
+        <div class="form-group">
+            <label for="city">Город:</label>
+            <select id="city" name="city">
+                <option value="">Не выбран</option>
+                <option value="moscow">Москва</option>
+                <option value="spb">Санкт-Петербург</option>
+                <option value="novosibirsk">Душанбе</option>
+                <option value="ekb">Краснодар</option>
+                <option value="kazan">Махачкала</option>
+            </select>
+            <div id="city-error" class="error"></div>
+        </div>
+
+        <div class="form-group">
+            <label>
+                <input type="checkbox" id="delivery" name="delivery" />
+                Доставить курьером
+            </label>
+        </div
+        <div class="form-group" id="address-field">
+            <label for="address">Адрес доставки:</label>
+            <input type="text" id="address" name="address" />
+            <div id="address-error" class="error"></div>
+        </div>
+
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('registrationForm');
+            const deliveryCheckbox = document.getElementById('delivery');
+            const addressField = document.getElementById('address-field');
+
+            deliveryCheckbox.addEventListener('change', () => {
+                if (deliveryCheckbox.checked) {
+                    addressField.classList.add('visible');
+                } else {
+                    addressField.classList.remove('visible');
+                }
+            });
+            function clearErrors() {
+                const errorElements = form.querySelectorAll('.error, .hint');
+                errorElements.forEach(el => el.textContent = '');
+                const inputs = form.querySelectorAll('input, select');
+                inputs.forEach(input => input.classList.remove('invalid'));
+            }
+            form.addEventListener('submit', (e) => {
+                e.preventDefault();
+                clearErrors();
+
+                let isValid = true;
+
+                const login = document.getElementById('login').value.trim();
+                if (login.length < 5 || login.length > 20) {
+                    document.getElementById('login-error').textContent = 'Логин должен содержать от 5 до 20 символов.';
+                    document.getElementById('login').classList.add('invalid');
+                    isValid = false;
+                }
+                const password = document.getElementById('password').value;
+                if (password.length < 5 || password.length > 12) {
+                    document.getElementById('password-error').textContent = 'Пароль должен содержать от 5 до 12 символов.';
+                    document.getElementById('password').classList.add('invalid');
+                    isValid = false;
+                }
+                const confirmPassword = document.getElementById('confirmPassword').value;
+                if (password !== confirmPassword) {
+                    document.getElementById('confirm-error').textContent = 'Пароли не совпадают';
+                    document.getElementById('confirmPassword').classList.add('invalid');
+                    isValid = false;
+                }
+
+                const ageStr = document.getElementById('age').value.trim();
+                let age = null;
+                if (ageStr === '') {
+                    document.getElementById('age-error').textContent = 'Укажите возраст.';
+                    document.getElementById('age').classList.add('invalid');
+                    isValid = false;
+                } else {
+                    age = parseInt(ageStr, 10);
+                    if (isNaN(age)) {
+                        document.getElementById('age-error').textContent = 'Возраст должен быть числом.';
+                        document.getElementById('age').classList.add('invalid');
+                        isValid = false;
+                    } else if (age < 14) {
+                        document.getElementById('age-error').textContent = 'Возраст слишком мал';
+                        document.getElementById('age').classList.add('invalid');
+                        isValid = false;
+                    } else if (age > 120) {
+                        document.getElementById('age-error').textContent = 'Возраст слишком велик';
+                        document.getElementById('age').classList.add('invalid');
+                        isValid = false;
+                    } else if (age >= 14 && age <= 18) {
+                        document.getElementById('age-hint').textContent = 'Требуется согласие родителей';
+                    }
+                }
+                const city = document.getElementById('city').value;
+                if (city === '') {
+                    document.getElementById('city-error').textContent = 'Выберите город.';
+                    document.getElementById('city').classList.add('invalid');
+                    isValid = false;
+                }
+                if (deliveryCheckbox.checked) {
+                    const address = document.getElementById('address').value.trim();
+                    if (address === '') {
+                        document.getElementById('address-error').textContent = 'Укажите адрес доставки.';
+                        document.getElementById('address').classList.add('invalid');
+                        isValid = false;
+                    }
+                }
+
+                if (isValid) {
+                    alert('Форма успешно отправлена!');
+                    console.log('Данные формы:', {
+                        login,
+                        password: '[СКРЫТО]',
+                        age,
+                        city,
+                        delivery: deliveryCheckbox.checked,
+                        address: deliveryCheckbox.checked ? document.getElementById('address').value.trim() : null
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

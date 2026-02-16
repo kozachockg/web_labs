@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лабораторная 5 задание 2 ToDo</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 700px;
+            margin: 20px auto;
+            padding: 0 15px;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+        #input-area {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #task-input {
+            width: 100%;
+            height: 80px;
+            padding: 10px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            resize: vertical;
+        }
+
+        #add-btn {
+            align-self: flex-end;
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #add-btn:hover {
+            background-color: #218838;
+        }
+
+        /* Список задач */
+        #tasks-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .task-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+            position: relative;
+        }
+
+        .task-item:hover {
+            background-color: #f0f8ff;
+            border: 1px solid #4a90e2;
+        }
+
+        .task-meta {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 6px;
+        }
+
+        .task-text {
+            margin: 0;
+            word-break: break-word;
+        }
+
+        .task-actions {
+            margin-top: 10px;
+            display: flex;
+            gap: 8px;
+        }
+
+        .task-btn {
+            padding: 6px 10px;
+            font-size: 14px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        .copy-btn {
+            background-color: #17a2b8;
+            color: white;
+        }
+
+        .delete-btn {
+            background-color: #dc3545;
+            color: white;
+        }
+
+        .task-btn:hover {
+            opacity: 0.9;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Лабораторная 5 задание 2</h1>
+
+    <div id="input-area">
+        <textarea id="task-input" placeholder="Введите текст задачи..."></textarea>
+        <button id="add-btn">Добавить задачу</button>
+    </div>
+
+    <div id="tasks-list"></div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const taskInput = document.getElementById('task-input');
+            const addBtn = document.getElementById('add-btn');
+            const tasksList = document.getElementById('tasks-list');
+
+            function getFormattedDateTime() {
+                const now = new Date();
+                const pad = (n) => n.toString().padStart(2, '0');
+                return `${pad(now.getDate())}.${pad(now.getMonth() + 1)}.${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+            }
+
+            function addTask() {
+                const text = taskInput.value.trim();
+                if (!text) return;
+
+                const dateTime = getFormattedDateTime();
+
+                const taskItem = document.createElement('div');
+                taskItem.className = 'task-item';
+
+                taskItem.innerHTML = `
+          <div class="task-meta">${dateTime}</div>
+          <p class="task-text">${text}</p>
+          <div class="task-actions">
+            <button class="task-btn copy-btn">Копировать в буфер</button>
+            <button class="task-btn delete-btn">Удалить задачу</button>
+          </div>
+        `;
+
+                tasksList.insertBefore(taskItem, tasksList.firstChild);
+
+                taskInput.value = '';
+                taskInput.focus();
+
+                const copyBtn = taskItem.querySelector('.copy-btn');
+                const deleteBtn = taskItem.querySelector('.delete-btn');
+
+                copyBtn.addEventListener('click', () => {
+                    navigator.clipboard.writeText(text)
+                        .then(() => {
+                            alert('Текст скопирован:', text);
+                        })
+                        .catch(err => {
+                            alert('Ошибка копирования:', err);
+                        });
+                });
+
+                deleteBtn.addEventListener('click', () => {
+                    taskItem.remove();
+                });
+            }
+
+            addBtn.addEventListener('click', addTask);
+            taskInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' && e.ctrlKey) {
+                    addTask();
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лабораторная 5 задание 3</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+
+        #grid {
+            display: grid;
+            grid-template-columns: repeat(10, 15px);
+            grid-gap: 1px;
+            margin: 20px auto;
+            place-self: center;
+            padding: 1px;
+            text-align: center;
+            border-collapse: collapse;
+        }
+
+        .cell {
+            width: 15px;
+            height: 15px;
+            background-color: white;
+            cursor: pointer;
+            border: 1px solid black;
+        }
+
+        #colorStats {
+            display: block;
+            text-align: center;
+            margin: 0 auto;
+            margin-top: 20px;
+        }
+
+        .color-row {
+            margin: 4px 0;
+        }
+
+        .color-box {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            border: 1px solid #ccc;
+            display: inline-block;
+        }
+
+        .color-label {
+            font-size: 14px;
+            display: inline-block;
+        }
+
+        button {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+    <h2>Поле 10×10</h2>
+    <button id="paintBtn">Раскрасить</button>
+
+    <div id="grid"></div>
+
+    <div id="colorStats"></div>
+
+    <script>
+        const flatColors = [
+            '#1abc9c', '#2ecc71', '#3498db', '#9b59b6', '#34495e',
+            '#16a085', '#27ae60', '#2980b9', '#8e44ad', '#2c3e50',
+            '#f1c40f', '#e67e22', '#e74c3c', '#ecf0f1', '#95a5a6',
+            '#f39c12', '#d35400', '#c0392b', '#bdc3c7', '#7f8c8d'
+        ];
+
+        const grid = document.getElementById('grid');
+        const paintBtn = document.getElementById('paintBtn');
+        const colorStats = document.getElementById('colorStats');
+        const cellSize = 10;
+        const totalCells = 100;
+        let colorCount = {};
+
+
+        function initGrid() {
+            grid.innerHTML = '';
+            for (let i = 0; i < totalCells; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'cell';
+                cell.dataset.color = 'white';
+                cell.addEventListener('click', handleLeftClick);
+                cell.addEventListener('contextmenu', handleRightClick);
+                grid.appendChild(cell);
+            }
+            colorCount = { white: 100 };
+            updateStats();
+        }
+
+        function getRandomColor() {
+            return flatColors[Math.floor(Math.random() * flatColors.length)];
+        }
+        function paintGrid() {
+            colorCount = {};
+            const cells = grid.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                const color = getRandomColor();
+                cell.style.backgroundColor = color;
+                cell.dataset.color = color;
+                colorCount[color] = (colorCount[color] || 0) + 1;
+            });
+            updateStats();
+        }
+
+        function handleLeftClick(e) {
+            const cell = e.target;
+            const oldColor = cell.dataset.color;
+            const newColor = 'white';
+
+            colorCount[oldColor]--;
+            if (colorCount[oldColor] <= 0) delete colorCount[oldColor];
+            colorCount[newColor] = (colorCount[newColor] || 0) + 1;
+
+            cell.style.backgroundColor = newColor;
+            cell.dataset.color = newColor;
+            updateStats();
+        }
+
+        function handleRightClick(e) {
+            e.preventDefault(); 
+            const cell = e.target;
+            const oldColor = cell.dataset.color;
+            const newColor = 'black';
+
+            colorCount[oldColor]--;
+            if (colorCount[oldColor] <= 0) delete colorCount[oldColor];
+            colorCount[newColor] = (colorCount[newColor] || 0) + 1;
+
+            cell.style.backgroundColor = newColor;
+            cell.dataset.color = newColor;
+            updateStats();
+        }
+
+        function updateStats() {
+            colorStats.innerHTML = '';
+            const sortedColors = Object.keys(colorCount).sort();
+
+            sortedColors.forEach(color => {
+                const row = document.createElement('div');
+                row.className = 'color-row';
+
+                const box = document.createElement('div');
+                box.className = 'color-box';
+                box.style.backgroundColor = color;
+
+                const label = document.createElement('div');
+                label.className = 'color-label';
+                label.textContent = `${color}: ${colorCount[color]}`;
+
+                row.appendChild(box);
+                row.appendChild(label);
+                colorStats.appendChild(row);
+            });
+        }
+
+        initGrid();
+        paintBtn.addEventListener('click', paintGrid);
+    </script>
+</body>
+
+</html>

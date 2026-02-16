@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторная 3 задание 8</title>
+</head>
+<style>
+    .parent{
+    width: 100%;
+    min-height: 100vh;
+    top: 0;
+    left: 0;
+    display: flex;
+    overflow: auto;  
+}
+p{
+    color: white;
+    font-size: 4rem;
+    font-weight: bold;
+    text-align: center;
+}
+.child{
+    margin: auto;
+}
+
+@media (max-width: 300px) {
+    .parent{
+        background-color: #1abc9c;
+    }
+    .second, .third, .fourth, .fifth{
+        display: none;
+    }
+}
+
+
+@media (min-width: 300px) and (max-width:800px){
+    .parent{
+        background-color:#2ecc71;
+    }
+    .first, .third, .fourth, .fifth{
+        display: none;
+    }
+}
+
+@media (min-width: 800px) and (max-width:1300px){
+    .parent{
+        background-color:#3498db;
+    }
+    .first, .second ,.fourth, .fifth{
+        display:none;
+    }
+}
+
+@media (min-width: 1300px) and (max-width:1800px){
+    .parent{
+        background-color:#9b59b6;
+    }
+    .first, .second, .third, .fifth{
+        display: none;
+    }
+}
+@media (min-width: 1800px) {
+    .parent{
+        background-color:#34495e;
+    }
+    .first, .second, .third, .fourth{
+        display: none;
+    }
+}
+</style>
+<body>
+    <div class="parent">
+        <div class="child">
+            <p class="first">Цвет фона: TURQUOISE</p>
+            <p class="second">Цвет фона: EMERALD</p>
+            <p class="third">Цвет фона: PETER RIVER</p>
+            <p class="fourth">Цвет фона: AMETHYST</p>
+            <p class="fifth">Цвет фона: WET ASPHALT</p>
+        </div>
+    </div>
+</body>
+</html>

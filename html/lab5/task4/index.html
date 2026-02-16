@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лабораторная 5 задание 4</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 900px;
+            margin: 20px auto;
+            padding: 0 15px;
+            background-color: #f9f9f9;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        /* Форма добавления контакта */
+        #contact-form {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 120px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 4px;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 8px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        #add-contact-btn {
+            padding: 8px 16px;
+            font-size: 16px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #add-contact-btn:hover {
+            background-color: #218838;
+        }
+
+        /* Фильтры */
+        #filters {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        #filter-btn {
+            margin-top: 10px;
+            padding: 8px 16px;
+            font-size: 14px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #filter-btn:hover {
+            background-color: #0069d9;
+        }
+
+        /* Таблица контактов */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        th,
+        td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background-color: #f1f1f1;
+            font-weight: bold;
+        }
+
+        tr:hover {
+            background-color: #f9f9f9;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Мои контакты</h1>
+
+    <div id="contact-form">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="surname">Фамилия</label>
+                <input type="text" id="surname" placeholder="Иванов">
+            </div>
+            <div class="form-group">
+                <label for="name">Имя</label>
+                <input type="text" id="name" placeholder="Иван">
+            </div>
+            <div class="form-group">
+                <label for="age">Возраст</label>
+                <input type="number" id="age" min="0" max="150" placeholder="25">
+            </div>
+            <div class="form-group">
+                <label for="phone">Телефон</label>
+                <input type="text" id="phone" placeholder="+7 (800) 555-35-35">
+            </div>
+        </div>
+        <button id="add-contact-btn">Добавить контакт</button>
+    </div>
+
+    <div id="filters">
+        <div class="form-row">
+            <div class="form-group">
+                <label for="filter-surname">Фамилия</label>
+                <input type="text" id="filter-surname" placeholder="Подстрока...">
+            </div>
+            <div class="form-group">
+                <label for="filter-name">Имя</label>
+                <input type="text" id="filter-name" placeholder="Подстрока...">
+            </div>
+            <div class="form-group">
+                <label for="filter-age">Возраст</label>
+                <input type="text" id="filter-age" placeholder="Подстрока...">
+            </div>
+            <div class="form-group">
+                <label for="filter-phone">Телефон</label>
+                <input type="text" id="filter-phone" placeholder="Подстрока...">
+            </div>
+        </div>
+        <button id="filter-btn">Фильтр</button>
+    </div>
+    <table id="contacts-table">
+        <thead>
+            <tr>
+                <th>Фамилия</th>
+                <th>Имя</th>
+                <th>Возраст</th>
+                <th>Телефон</th>
+            </tr>
+        </thead>
+        <tbody id="contacts-body"></tbody>
+    </table>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const contacts = [];
+            const contactsBody = document.getElementById('contacts-body');
+
+            document.getElementById('add-contact-btn').addEventListener('click', () => {
+                const surname = document.getElementById('surname').value.trim();
+                const name = document.getElementById('name').value.trim();
+                const age = document.getElementById('age').value.trim();
+                const phone = document.getElementById('phone').value.trim();
+
+                if (!surname || !name || !age || !phone) {
+                    alert('Пожалуйста, заполните все поля.');
+                    return;
+                }
+
+                const contact = { surname, name, age, phone };
+                contacts.push(contact);
+                renderContacts(contacts);
+                clearForm();
+            });
+
+            // Фильтрация
+            document.getElementById('filter-btn').addEventListener('click', () => {
+                const filters = {
+                    surname: document.getElementById('filter-surname').value.trim().toLowerCase(),
+                    name: document.getElementById('filter-name').value.trim().toLowerCase(),
+                    age: document.getElementById('filter-age').value.trim().toLowerCase(),
+                    phone: document.getElementById('filter-phone').value.trim().toLowerCase()
+                };
+
+                const filtered = contacts.filter(contact => {
+                    return (
+                        (filters.surname === '' || contact.surname.toLowerCase().includes(filters.surname)) &&
+                        (filters.name === '' || contact.name.toLowerCase().includes(filters.name)) &&
+                        (filters.age === '' || contact.age.toString().toLowerCase().includes(filters.age)) &&
+                        (filters.phone === '' || contact.phone.toLowerCase().includes(filters.phone))
+                    );
+                });
+
+                renderContacts(filtered);
+            });
+
+            function clearForm() {
+                document.getElementById('surname').value = '';
+                document.getElementById('name').value = '';
+                document.getElementById('age').value = '';
+                document.getElementById('phone').value = '';
+            }
+
+            function renderContacts(contactList) {
+                contactsBody.innerHTML = '';
+                contactList.forEach(contact => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+            <td>${contact.surname}</td>
+            <td>${contact.name}</td>
+            <td>${contact.age}</td>
+            <td>${contact.phone}</td>
+          `;
+                    contactsBody.appendChild(row);
+                });
+            }
+        });
+    </script>
+</body>
+
+</html>

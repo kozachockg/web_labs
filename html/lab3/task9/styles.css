@@ -1,0 +1,106 @@
+html{
+    overflow-x: hidden;
+}
+body{
+    background-color: wheat;
+    margin-left: 10px;
+    box-sizing: border-box;
+    margin-left: 10px;
+    padding: 0;
+}
+footer {
+    display: flex;
+    position:absolute;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    justify-content: center;
+    padding: 5px;
+    background-color: #45a1ff;
+    color: #fff;
+    clear: both;
+  }
+  footer a{
+    color: white;
+  }
+  footer a:hover{
+    font-size: 20px;
+    color: blue;
+  }
+  p{
+    font-size: 20px;
+  }
+  .personal p{
+    font-style: italic;
+  }
+  a{
+    color: blue;
+  }
+  a:hover{
+    font-size: larger;
+  }
+  a:active{
+    color: green;
+  }
+  table{
+    font-size: 20px;
+    border-collapse: collapse;
+  }
+  h2{
+    font-size: 22px;
+  }
+  .labs h2{
+    text-align: justify;
+  }
+  .labs{
+    font-size: 20px;
+  }
+  td{
+    text-align: justify;
+  }
+  .divider{
+    height: 10px;
+  }
+  @media (max-width:570px){
+    .labs{
+      margin: 0 auto;
+      float:none;
+    }
+    .labs h2, h2{
+      text-align: center;
+    }
+     ul{
+      padding-left: 0px;
+      display: block;
+      text-align: center;
+      list-style-position: inside;
+    }
+    ul ul{
+      display: block;
+      list-style-type: none;
+      margin: 0 auto;
+      padding: 0px;
+    }
+    ul ul li{ 
+      position: relative;
+      margin: 0 auto;
+    }
+    .personal{
+      margin: 0 auto;
+      float: none;
+    }
+    .personal p{
+      text-align: center;
+    }
+    .info{
+      margin: 0 auto;
+      float: none;
+    }
+    table{
+      margin: 0 auto;
+    }
+    .divider{
+      height: 10px;
+      display: block;
+    }
+  }

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Таблица умножения</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 800px;
+      margin: 20px auto;
+      padding: 0 15px;
+      background-color: #f8f9fa;
+      text-align: center;
+    }
+
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+
+    #controls {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .input-group label {
+      margin-bottom: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+
+    .input-group input {
+      padding: 8px;
+      font-size: 16px;
+      width: 100px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      text-align: center;
+    }
+
+    #create-btn {
+      padding: 10px 16px;
+      font-size: 16px;
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      display: block;
+      margin: 0 auto;
+      margin-top: 10px;
+    }
+
+    #create-btn:hover {
+      background-color: #0069d9;
+    }
+
+    #multiplication-table {
+      margin: 0 auto;
+    }
+
+    #multiplication-table table {
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+
+    #multiplication-table th,
+    #multiplication-table td {
+      width: 40px;
+      height: 40px;
+      text-align: center;
+      padding: 8px;
+      border: 1px solid #dee2e6;
+      font-size: 14px;
+    }
+
+    #multiplication-table th {
+      background-color: #e9ecef;
+      font-weight: bold;
+    }
+
+    #multiplication-table td:hover {
+      background-color: #d1ecf1;
+      border: 1px solid #0dcaf0;
+      cursor: pointer;
+    }
+
+    #modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(0, 0, 0, 0.5);
+      z-index: 1000;
+      justify-content: center;
+      align-items: center;
+    }
+
+    #modal-content {
+      background: white;
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 300px;
+    }
+
+    #modal h2 {
+      margin-top: 0;
+      color: #333;
+    }
+
+    #close-modal {
+      margin-top: 15px;
+      padding: 8px 16px;
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    #close-modal:hover {
+      background-color: #5a6268;
+    }
+  </style>
+</head>
+<body>
+  <h1>Таблица умножения</h1>
+
+
+  <div id="controls">
+    <div id="" class="">
+        <div class="input-group">
+          <label for="rows">Количество строк (1–20)</label>
+          <input type="number" id="rows" min="1" max="20" value="10" />
+        </div>
+        <div class="input-group">
+          <label for="cols">Количество столбцов (1–20)</label>
+          <input type="number" id="cols" min="1" max="20" value="10" />
+        </div>
+    </div>
+    <button id="create-btn">Создать таблицу</button>
+  </div>
+
+
+  <div id="multiplication-table"></div>
+
+  <div id="modal">
+    <div id="modal-content">
+      <h2>Информация о ячейке</h2>
+      <p id="cell-info"></p>
+      <button id="close-modal">Закрыть</button>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const createBtn = document.getElementById('create-btn');
+      const tableContainer = document.getElementById('multiplication-table');
+      const modal = document.getElementById('modal');
+      const cellInfo = document.getElementById('cell-info');
+      const closeModalBtn = document.getElementById('close-modal');
+
+      createBtn.addEventListener('click', () => {
+        const rows = parseInt(document.getElementById('rows').value);
+        const cols = parseInt(document.getElementById('cols').value);
+
+        if (isNaN(rows) || isNaN(cols) || rows < 1 || rows > 20 || cols < 1 || cols > 20) {
+          alert('Пожалуйста, введите числа от 1 до 20.');
+          return;
+        }
+
+        let tableHTML = '<table>';
+
+        tableHTML += '<tr><th></th>';
+        for (let c = 1; c <= cols; c++) {
+          tableHTML += `<th>${c}</th>`;
+        }
+        tableHTML += '</tr>';
+
+        for (let r = 1; r <= rows; r++) {
+          tableHTML += '<tr>';
+          tableHTML += `<th>${r}</th>`;
+          for (let c = 1; c <= cols; c++) {
+            const product = r * c;
+            tableHTML += `<td data-row="${r}" data-col="${c}" data-value="${product}">${product}</td>`;
+          }
+          tableHTML += '</tr>';
+        }
+
+        tableHTML += '</table>';
+        tableContainer.innerHTML = tableHTML;
+
+        const cells = tableContainer.querySelectorAll('td');
+        cells.forEach(cell => {
+          cell.addEventListener('click', () => {
+            const row = cell.dataset.row;
+            const col = cell.dataset.col;
+            const value = cell.dataset.value;
+            cellInfo.innerHTML = `
+              Строка: <strong>${row}</strong><br>
+              Столбец: <strong>${col}</strong><br>
+              Результат: <strong>${value}</strong><br>
+              Выражение: <strong>${row} × ${col} = ${value}</strong>
+            `;
+            modal.style.display = 'flex';
+          });
+        });
+      });
+
+      closeModalBtn.addEventListener('click', () => {
+        modal.style.display = 'none';
+      });
+
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') modal.style.display = 'none';
+      });
+
+      createBtn.click();
+    });
+  </script>
+</body>
+</html>

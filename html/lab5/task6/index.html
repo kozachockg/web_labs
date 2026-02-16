@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Лабораторная 5 задание 6</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 0 15px;
+            background-color: #f5f5f5;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .input-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input[type="number"] {
+            width: 100%;
+            padding: 8px;
+            font-size: 16px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+
+        .checkbox-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .checkbox-item input {
+            margin: 0;
+        }
+
+        #generate-btn {
+            width: 100%;
+            padding: 10px;
+            font-size: 16px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #generate-btn:hover {
+            background-color: #0069d9;
+        }
+
+        #result {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: none;
+        }
+
+        #password-output {
+            font-size: 18px;
+            font-family: monospace;
+            margin-bottom: 15px;
+            word-break: break-all;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border: 1px solid #e9ecef;
+            border-radius: 4px;
+        }
+
+        #copy-btn {
+            padding: 8px 16px;
+            font-size: 14px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+
+        #copy-btn:hover {
+            background-color: #218838;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Генератор случайных паролей</h1>
+
+    <div class="controls">
+        <div class="input-group">
+            <label for="password-length">Длина пароля (от 6 до 32):</label>
+            <input type="number" id="password-length" min="6" max="32" value="12" />
+        </div>
+
+        <div class="input-group">
+            <label>Типы символов:</label>
+            <div class="checkbox-group">
+                <div class="checkbox-item">
+                    <input type="checkbox" id="include-lowercase" checked />
+                    <label for="include-lowercase">a–z (нижний регистр)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="include-uppercase" checked />
+                    <label for="include-uppercase">A–Z (верхний регистр)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="include-digits" checked />
+                    <label for="include-digits">0–9 (цифры)</label>
+                </div>
+                <div class="checkbox-item">
+                    <input type="checkbox" id="include-special" />
+                    <label for="include-special">!@#$% и др. (спецсимволы)</label>
+                </div>
+            </div>
+        </div>
+
+        <button id="generate-btn">Сгенерировать пароль</button>
+    </div>
+
+    <div id="result">
+        <div id="password-output"></div>
+        <button id="copy-btn">Копировать в буфер</button>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generate-btn');
+            const copyBtn = document.getElementById('copy-btn');
+            const passwordOutput = document.getElementById('password-output');
+            const resultDiv = document.getElementById('result');
+
+            const charSets = {
+                lowercase: 'abcdefghijklmnopqrstuvwxyz',
+                uppercase: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ',
+                digits: '0123456789',
+                special: '!@#$%^&*()_+-=[]{}|;:,.<>?'
+            };
+
+            generateBtn.addEventListener('click', () => {
+                const length = parseInt(document.getElementById('password-length').value);
+                const useLower = document.getElementById('include-lowercase').checked;
+                const useUpper = document.getElementById('include-uppercase').checked;
+                const useDigits = document.getElementById('include-digits').checked;
+                const useSpecial = document.getElementById('include-special').checked;
+                if (isNaN(length) || length < 6 || length > 32) {
+                    alert('Пожалуйста, укажите длину от 6 до 32.');
+                    return;
+                }
+                if (!useLower && !useUpper && !useDigits && !useSpecial) {
+                    alert('Выберите хотя бы один тип символов.');
+                    return;
+                }
+                let allChars = '';
+                let requiredChars = [];
+
+                if (useLower) {
+                    allChars += charSets.lowercase;
+                    requiredChars.push(charSets.lowercase);
+                }
+                if (useUpper) {
+                    allChars += charSets.uppercase;
+                    requiredChars.push(charSets.uppercase);
+                }
+                if (useDigits) {
+                    allChars += charSets.digits;
+                    requiredChars.push(charSets.digits);
+                }
+                if (useSpecial) {
+                    allChars += charSets.special;
+                    requiredChars.push(charSets.special);
+                }
+
+                let password = '';
+
+                for (const charSet of requiredChars) {
+                    const randomChar = charSet.charAt(Math.floor(Math.random() * charSet.length));
+                    password += randomChar;
+                }
+
+                for (let i = password.length; i < length; i++) {
+                    const randomChar = allChars.charAt(Math.floor(Math.random() * allChars.length));
+                    password += randomChar;
+                }
+
+                // перемешать пароль, чтобы обязательные символы не были всегда в начале
+                password = password.split('').sort(() => 0.5 - Math.random()).join('');
+                passwordOutput.textContent = password;
+                resultDiv.style.display = 'block';
+            });
+
+            copyBtn.addEventListener('click', () => {
+                const password = passwordOutput.textContent;
+                if (!password) return;
+
+                navigator.clipboard.writeText(password)
+                    .then(() => {
+                        alert('Пароль скопирован в буфер обмена!');
+                    })
+                    .catch(err => {
+                        console.error('Ошибка копирования:', err);
+                        alert('Не удалось скопировать пароль.');
+                    });
+            });
+        });
+    </script>
+</body>
+
+</html>
